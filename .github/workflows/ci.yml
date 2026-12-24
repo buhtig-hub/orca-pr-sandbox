@@ -1,0 +1,23 @@
+name: ci
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  actions: write
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      HEAD_REF: ${{ github.head_ref }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Behave as the branch name says
+        run: |
+          case "$HEAD_REF" in
+            */failing-*) echo "integration test failed: retry limit ignored"; exit 1 ;;
+            */slow-*) sleep 600 ;;
+            */cancelled-*) gh run cancel "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY"; sleep 60 ;;
+            *) echo ok ;;
+          esac
